@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>スタッフログイン</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<header><a href="index.html">観客リアクション分析</a></header>
+<main>
+  <div class="card">
+    <h2>スタッフログイン</h2>
+    <p class="notice">
+      アカウントは招待制です。Firebase Console の Authentication 画面で管理者が発行したメールアドレス/パスワードでログインしてください。
+      このページ自体にサインアップ機能はありません。
+    </p>
+    <div>メールアドレス <input type="email" id="email" autocomplete="username" /></div>
+    <div>パスワード <input type="password" id="password" autocomplete="current-password" /></div>
+    <button id="btn-login">ログイン</button>
+    <p id="error-msg" style="color: #ff3b30;"></p>
+  </div>
+</main>
+<script type="module" src="js/login.js"></script>
+</body>
+</html>

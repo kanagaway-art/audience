@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ダッシュボード</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<header>
+  <a href="index.html">観客リアクション分析</a>
+  <button id="btn-logout" class="secondary">ログアウト</button>
+</header>
+<main>
+  <p id="error-banner" class="notice" style="display: none; color: #c0392b; background: #fdecea; border-color: #f5c6cb;"></p>
+  <div class="card">
+    <h2>組織</h2>
+    <p>所属組織: <select id="org-select"><option value="">(読み込み中...)</option></select></p>
+    <h3>新しい組織を作成</h3>
+    <input type="text" id="org-name" placeholder="組織名(例: DDDD Film School)" />
+    <button id="btn-create-org">組織を作成</button>
+  </div>
+
+  <div class="card" id="sessions-section" style="display: none;">
+    <h2>上映セッション(<span id="current-org-name"></span>)</h2>
+    <div id="session-list">読み込み中...</div>
+    <h3>新しい上映を作成</h3>
+    <input type="text" id="film-title" placeholder="作品タイトル" />
+    <input type="text" id="version-label" placeholder="バージョン(例: 初号, DCP v2)" />
+    <input type="text" id="venue-label" placeholder="会場・スクリーン(任意)" />
+    <button id="btn-create-session">上映を作成</button>
+  </div>
+</main>
+<script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

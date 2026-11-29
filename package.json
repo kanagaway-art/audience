@@ -1,0 +1,14 @@
+{
+  "name": "audience-reaction-saas",
+  "private": true,
+  "version": "0.0.0",
+  "description": "観客リアクション分析SaaS(プロトタイプ、ビルド不要の静的サイト)",
+  "scripts": {
+    "serve": "firebase emulators:start --only hosting",
+    "deploy:rules": "firebase deploy --only firestore:rules",
+    "deploy:hosting": "firebase deploy --only hosting"
+  },
+  "devDependencies": {
+    "firebase-tools": "^13.24.1"
+  }
+}

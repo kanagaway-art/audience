@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>分析画面</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<header>
+  <a href="dashboard.html">観客リアクション分析</a>
+  <span id="session-title"></span>
+</header>
+<main>
+  <div class="card">
+    <h2>上映サマリー</h2>
+    <p>
+      参加者数: <strong id="participant-count">-</strong> /
+      反応数: <strong id="reaction-count">-</strong>
+      (取消し済みを除く)
+    </p>
+    <p id="small-sample-warning" class="notice" style="display: none;"></p>
+  </div>
+
+  <div class="card">
+    <h3>タイムライン(バケット幅 <span id="bucket-width">10</span>秒)</h3>
+    <div id="timeline"></div>
+    <p style="font-size: 12px;">
+      <span class="status-pill bar-like" style="color:#fff;">好き</span>
+      <span class="status-pill bar-bored" style="color:#fff;">退屈</span>
+      <span class="status-pill bar-unclear" style="color:#fff;">わからない</span>
+    </p>
+  </div>
+
+  <div class="card">
+    <button id="btn-export-csv" class="secondary">反応データをCSVでダウンロード</button>
+    <p style="font-size: 11px; color: #999;">
+      クライアント側で生成したCSVです(サーバー側の監査ログ・行数上限・URL失効の仕組みは本プロトタイプには実装していません)。
+    </p>
+  </div>
+
+  <div class="card">
+    <p id="interpretation-notice" style="font-size: 12px; color: #555;"></p>
+  </div>
+</main>
+<script type="module" src="js/analysis.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+rules_version = '2';
+
+// 観客リアクション分析SaaS(プロトタイプ)Firestore Security Rules
+//
+// 重要な前提(本番の仕様書との差分):
+// 無料(Spark)プランで完結させるため Cloud Functions を使用していない。
+// そのため、仕様書が前提とする「Callable Functionsによるサーバー側の二重検証」が無く、
+// このルールファイルが唯一の防衛線になる。本番相当のセキュリティではなく、
+// 小規模な信頼できるパイロット向けの簡易モデルである点に留意すること。
+// (TODO(open-question): 本番導入時はBlazeプランへの移行とCloud Functions併用を検討する)
+//
+// 参加トークンについても、ハッシュ値をCallableで照合する仕組みの代わりに、
+// 「Firestoreドキュメントの長いランダムIDを知っていること」+「匿名認証していること」を
+// 参加条件として扱う簡易モデルに置き換えている。
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function isOrgMember(orgId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/organizations/$(orgId)/members/$(uid())) &&
+        get(/databases/$(database)/documents/organizations/$(orgId)/members/$(uid())).data.status == 'active';
+    }
+
+    // ---- organizations ----
+    match /organizations/{orgId} {
+      allow read: if isOrgMember(orgId);
+      allow create: if isSignedIn() && request.resource.data.ownerUid == uid();
+      allow update: if isOrgMember(orgId);
+      allow delete: if false;
+
+      match /members/{memberUid} {
+        allow read: if isSignedIn() && (memberUid == uid() || isOrgMember(orgId));
+        // 組織作成と同時(同一バッチ)に、自分自身をownerとして登録する場合のみ許可する。
+        // 注意: Firestoreのルール評価は同一バッチ/トランザクション内の他ドキュメントへの
+        // 書き込みを反映しない(get()/exists()はバッチ適用前のDB状態を見る)。そのため
+        // 「組織ドキュメントがまだ存在しない」ことをもって「このリクエストで新規作成された
+        // 組織である」とみなし、既存の組織への自己登録(=乗っ取り)を防ぐ。
+        allow create: if isSignedIn() &&
+          memberUid == uid() &&
+          request.resource.data.role == 'owner' &&
+          !exists(/databases/$(database)/documents/organizations/$(orgId));
+        allow update: if isOrgMember(orgId);
+        allow delete: if false;
+      }
+
+      match /sessions/{sessionId} {
+        // 観客(匿名認証ユーザー)も自分の再生位置計算のためにセッションの現在状態を読む必要がある。
+        // 本番の仕様書ではCallable経由だが、Functionsが無いため直接読み取りを許可する。
+        // セッションIDは推測困難な長いランダム文字列であることを前提とする。
+        allow read: if isSignedIn();
+        allow write: if isOrgMember(orgId);
+
+        match /playbackEvents/{eventId} {
+          allow read: if isOrgMember(orgId);
+          allow create: if isOrgMember(orgId);
+          allow update: if false; // 追記専用。既存イベントは書き換えない
+          allow delete: if false;
+        }
+
+        match /participants/{participantUid} {
+          allow read: if isOrgMember(orgId);
+          allow create: if isSignedIn() && participantUid == uid();
+          allow update: if isSignedIn() && participantUid == uid();
+          allow delete: if false;
+        }
+
+        match /reactions/{reactionId} {
+          allow read: if isOrgMember(orgId);
+          allow create: if isSignedIn() &&
+            request.resource.data.participantUid == uid() &&
+            request.resource.data.category in ['like', 'bored', 'unclear'] &&
+            get(/databases/$(database)/documents/organizations/$(orgId)/sessions/$(sessionId)).data.reactionsOpen == true;
+          // 取消しは本人のみ、withdrawnAtフィールドの変更のみ許可(カテゴリ・時刻等の改ざんは禁止)
+          allow update: if isSignedIn() &&
+            resource.data.participantUid == uid() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['withdrawnAt']);
+          allow delete: if false;
+        }
+      }
+    }
+
+    // collectionGroup('members') クエリ(ダッシュボードの「自分が所属する全組織」検索)専用。
+    // Firestoreはリスト系クエリ(collectionGroup含む)の安全性を、ルール条件とクエリの
+    // where句が「同じドキュメントフィールド」を参照している場合のみ静的に証明できる。
+    // パス変数(memberUid)での比較では証明できず拒否されるため、ドキュメント内の uid
+    // フィールド(クエリ側 where('uid','==', ...) と同じフィールド)で比較する。
+    match /{path=**}/members/{memberUid} {
+      allow list: if isSignedIn() && resource.data.uid == uid();
+      allow get: if isSignedIn() && memberUid == uid();
+    }
+
+    // deny-by-default: 上記以外のすべてのパスは拒否
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

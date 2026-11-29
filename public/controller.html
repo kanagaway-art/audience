@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>上映コントローラー</title>
+<link rel="stylesheet" href="css/style.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<header>
+  <a href="dashboard.html">観客リアクション分析</a>
+  <span id="session-title"></span>
+</header>
+<nav style="background:#2c2c2e; padding: 8px 20px;">
+  <a href="dashboard.html" style="color:#fff; margin-right: 16px;">← ダッシュボードに戻る</a>
+  <a id="analysis-link" href="#" target="_blank" rel="noopener" style="color:#0a84ff;">分析画面を開く(別タブ)</a>
+</nav>
+<main>
+  <p id="error-banner" class="notice" style="display: none; color: #c0392b; background: #fdecea; border-color: #f5c6cb;"></p>
+  <div class="card">
+    <h2>上映コントローラー</h2>
+    <p>
+      状態: <span class="status-pill" id="state-label">-</span>
+      / 受付: <span class="status-pill" id="reception-label">-</span>
+      / 同期品質: <span class="status-pill" id="sync-label">-</span>
+    </p>
+    <p>現在のメディア時刻: <strong id="media-time">0:00</strong></p>
+  </div>
+
+  <div class="card">
+    <h3>参加用リンク・QRコード</h3>
+    <button id="btn-open-join" type="button">参加画面を新しいタブで開く</button>
+    <p style="font-size: 13px; word-break: break-all; color: #555;" id="join-link-text">join.html?...</p>
+    <div id="qrcode"></div>
+  </div>
+
+  <div class="card">
+    <h3>受付</h3>
+    <button id="btn-open-reception">受付を開く</button>
+    <button id="btn-close-reception" class="secondary">受付を閉じる</button>
+  </div>
+
+  <div class="card">
+    <h3>再生コントロール</h3>
+    <button id="btn-start">開始</button>
+    <button id="btn-pause" class="secondary">一時停止</button>
+    <button id="btn-resume">再開</button>
+    <button id="btn-seek" class="secondary">シーク(時刻修正)</button>
+    <button id="btn-end" class="danger">終了</button>
+  </div>
+
+  <div class="card">
+    <h3>直近の操作履歴</h3>
+    <div id="event-log">(なし)</div>
+  </div>
+</main>
+<script type="module" src="js/controller.js"></script>
+</body>
+</html>

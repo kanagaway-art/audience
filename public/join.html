@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>観客参加</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<main>
+  <p id="error-banner" class="notice" style="display: none; color: #c0392b; background: #fdecea; border-color: #f5c6cb;"></p>
+  <div class="card">
+    <h2 id="film-title">読み込み中...</h2>
+    <p id="status-message" class="notice" style="display: none;"></p>
+  </div>
+
+  <div class="card" id="consent-card">
+    <p id="participant-notice"></p>
+    <p style="font-size: 12px; color: #666;">
+      このアンケートは任意参加です。名前・連絡先などの個人情報は収集しません。
+      反応データはこの上映の集計にのみ利用します。参加しなくても上映参加に不利益はありません。
+    </p>
+    <label>
+      <input type="checkbox" id="consent-checkbox" /> 内容を理解し、参加に同意します
+    </label>
+    <button id="btn-join" disabled>参加する</button>
+  </div>
+
+  <div class="card" id="reaction-card" style="display: none;">
+    <p>いまのあなたの反応は?</p>
+    <div class="reaction-buttons">
+      <button id="btn-like"><span class="reaction-icon">👍</span><span class="reaction-label">好き</span></button>
+      <button id="btn-bored"><span class="reaction-icon">👎</span><span class="reaction-label">退屈</span></button>
+      <button id="btn-unclear"><span class="reaction-icon">❓</span><span class="reaction-label">わからない</span></button>
+    </div>
+    <p id="feedback-message" style="font-size: 13px; color: #34c759; min-height: 18px;"></p>
+    <button id="btn-withdraw" class="secondary" style="display: none;">直前の反応を取り消す</button>
+  </div>
+</main>
+<script type="module" src="js/join.js"></script>
+</body>
+</html>
