@@ -9,6 +9,7 @@
 - ビルド不要のプレーンHTML + JavaScript(Firebase JS SDK v10、CDN経由)構成で、Firebase無料(Spark)プランの範囲(Authentication + Firestore + Hosting)のみで動作する。Cloud Functionsは使用していない
 
 ## ③アプリのデプロイURL
+https://test01-dabfa.web.app/
 
 
 ## ④アプリのログイン用IDまたはPassword(ある場合)
